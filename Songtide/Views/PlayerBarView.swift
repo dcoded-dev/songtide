@@ -693,6 +693,10 @@ struct ScrubberView: View {
                 }
             }
             .controlSize(.mini)
+            // Not a keyboard stop: as the first one in the menu bar popover it got focus on
+            // opening, and its focus ring was drawn where the knob was before it moved to the
+            // song's position.
+            .focusable(false)
             Text(formatTime(state.duration)).frame(width: 44, alignment: .leading)
         }
         .font(.caption.monospacedDigit())
