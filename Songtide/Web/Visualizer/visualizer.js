@@ -4,6 +4,9 @@
 (() => {
   const canvas = document.getElementById('canvas');
   const post = (message) => { try { window.webkit.messageHandlers.visualizer.postMessage(message); } catch (_) {} };
+  // If WebKit's GPU process stops responding, macOS restarts it and every WebGL canvas loses its
+  // picture for good: start the page again (Swift gives it back its preset and state).
+  canvas.addEventListener('webglcontextlost', () => setTimeout(() => location.reload(), 1000));
   addEventListener('error', (e) => post({ type: 'error', message: `${e.message} (${e.lineno}:${e.colno})` }));
   const bc = window.butterchurn.default || window.butterchurn;
   const presets = window.butterchurnPresets.getPresets();

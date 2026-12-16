@@ -88,6 +88,10 @@ final class StatusBarController: NSObject {
                 window.collectionBehavior.formUnion([.canJoinAllSpaces, .fullScreenAuxiliary])
                 window.orderFrontRegardless()
                 window.makeKey()
+                // Nothing focused until Tab: macOS would otherwise ring the first control (with
+                // keyboard navigation on). Again a moment later, as SwiftUI sets its own focus then.
+                window.makeFirstResponder(nil)
+                DispatchQueue.main.async { window.makeFirstResponder(nil) }
             }
         }
     }
