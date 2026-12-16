@@ -342,7 +342,7 @@ struct VisualizerView: View {
 
 /// Owns the Butterchurn page and the timer that feeds it audio.
 @MainActor @Observable
-final class VisualizerModel: NSObject, WKScriptMessageHandler {
+final class VisualizerModel: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     private(set) var presetName = ""
     private(set) var presetNames: [String] = []
 
@@ -368,11 +368,18 @@ final class VisualizerModel: NSObject, WKScriptMessageHandler {
         // Menu shortcuts (and ⌃⌘F full screen) win over the page, as in the main window.
         let webView = MenuFirstWebView(frame: .zero, configuration: config)
         webView.underPageBackgroundColor = .black
+        webView.navigationDelegate = self
         if let page = Bundle.main.url(forResource: "visualizer", withExtension: "html") {
             webView.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
         }
         self.webView = webView
         return webView
+    }
+
+    /// The page's own process quit (crashed, or macOS reclaimed it): load it again rather than
+    /// leave a black window.
+    nonisolated func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        MainActor.assumeIsolated { webView.reload() }
     }
 
     func start() {
